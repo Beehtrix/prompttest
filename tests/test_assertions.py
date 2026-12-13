@@ -267,3 +267,18 @@ def test_similar_to_invalid_input_and_min_ratio():
     _fail('similar_to', 'hello', {}, match='similar_to expects a mapping')
     for bad_ratio in (-0.1, 1.1, '0.8', True, None):
         _fail('similar_to', 'hello', {'text': 'hello', 'min_ratio': bad_ratio}, match='min_ratio must be a number between 0 and 1')
+
+
+def test_max_line_length():
+    _ok("max_line_length", "short\nlines", 72)
+    _ok("max_line_length", "exactly\n72", 7)
+    _fail(
+        "max_line_length",
+        "ok\ntoo long here",
+        5,
+        match="line 2 has 13 characters; expected at most 5",
+    )
+    _fail("max_line_length", "one", -1, match="non-negative")
+    _fail("max_line_length", "one", True, match="non-negative")
+    _fail("max_line_length", "one", 1.5, match="non-negative")
+    _fail("max_line_length", "one", "72", match="non-negative")

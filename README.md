@@ -245,6 +245,7 @@ Each item in `expect` is a mapping of assertion name to value. You can put sever
 | `min_chars` / `max_chars` | character-length bounds |
 | `min_words` / `max_words` | whitespace-separated word-count bounds |
 | `min_lines` / `max_lines` | line-count bounds (counted with `splitlines`) |
+| `max_line_length` | longest line bound, e.g. `max_line_length: 72` for commit messages and help text |
 | `not_empty` | `true` requires a non-empty stripped output; `false` requires empty |
 | `one_of` | the stripped output is exactly one of the listed strings |
 | `is_json` | the output (or a fenced `json` code block) is valid JSON |
