@@ -461,14 +461,13 @@ def _strip_yaml_candidate(output: str) -> str:
 
 def _parse_yaml(output: str) -> Any:
     candidates = [_strip_yaml_candidate(output)]
-    raw = output.strip()
-    if raw not in candidates:
-        candidates.append(raw)
-    last_error: yaml.YAMLError | None = None
+    if output not in candidates:
+        candidates.append(output)
+    last_error: Exception | None = None
     for candidate in candidates:
         try:
             return yaml.safe_load(candidate)
-        except yaml.YAMLError as exc:
+        except (yaml.YAMLError, ValueError, RecursionError) as exc:
             last_error = exc
     assert last_error is not None
     raise last_error
@@ -480,7 +479,7 @@ def _is_yaml(output: str, value: Any) -> AssertionResult:
         _parse_yaml(output)
         is_yaml = True
         error = ""
-    except yaml.YAMLError as exc:
+    except (yaml.YAMLError, ValueError, RecursionError) as exc:
         is_yaml = False
         error = str(exc)
     if should_be_yaml and not is_yaml:

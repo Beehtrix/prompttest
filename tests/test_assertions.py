@@ -297,3 +297,15 @@ def test_is_yaml_rejects_broken_yaml():
 def test_is_yaml_false_rejects_yaml_and_accepts_broken_yaml():
     _fail("is_yaml", "name: build\n", False)
     _ok("is_yaml", "name: [unclosed\n", False)
+
+
+def test_is_yaml_treats_a_loader_error_as_not_yaml():
+    _fail("is_yaml", "date: 2026-13-01\n", True)
+    _ok("is_yaml", "date: 2026-13-01\n", False)
+    _fail("is_yaml", "[" * 5000, True)
+    _ok("is_yaml", "[" * 5000, False)
+
+
+def test_is_yaml_keeps_leading_indentation_when_unfenced():
+    _fail("is_yaml", "  name: build\nsteps:\n  - run\n", True)
+    _ok("is_yaml", "  name: build\nsteps:\n  - run\n", False)
