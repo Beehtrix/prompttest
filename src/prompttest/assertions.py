@@ -9,6 +9,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+import yaml
+
+_FENCED_YAML = re.compile(
+    r"^```(?:ya?ml)?\s*\n(.*)\n```\s*$",
+    re.DOTALL | re.IGNORECASE,
+)
+
 _FENCED_JSON = re.compile(
     r"^```(?:json)?\s*\n(.*)\n```\s*$",
     re.DOTALL | re.IGNORECASE,
@@ -447,6 +454,46 @@ def _parse_json(output: str) -> Any:
     raise last_error
 
 
+def _strip_yaml_candidate(output: str) -> str:
+    match = _FENCED_YAML.match(output.strip())
+    return match.group(1) if match else output
+
+
+def _parse_yaml(output: str) -> Any:
+    candidates = [_strip_yaml_candidate(output)]
+    raw = output.strip()
+    if raw not in candidates:
+        candidates.append(raw)
+    last_error: yaml.YAMLError | None = None
+    for candidate in candidates:
+        try:
+            return yaml.safe_load(candidate)
+        except yaml.YAMLError as exc:
+            last_error = exc
+    assert last_error is not None
+    raise last_error
+
+
+def _is_yaml(output: str, value: Any) -> AssertionResult:
+    should_be_yaml = bool(value)
+    try:
+        _parse_yaml(output)
+        is_yaml = True
+        error = ""
+    except yaml.YAMLError as exc:
+        is_yaml = False
+        error = str(exc)
+    if should_be_yaml and not is_yaml:
+        return AssertionResult(
+            "is_yaml",
+            False,
+            f"output is not valid YAML ({error}): {_preview(output)!r}",
+        )
+    if not should_be_yaml and is_yaml:
+        return AssertionResult("is_yaml", False, "expected output not to be valid YAML")
+    return AssertionResult("is_yaml", True, "ok")
+
+
 def _is_json(output: str, value: Any) -> AssertionResult:
     should_be_json = bool(value)
     try:
@@ -709,6 +756,7 @@ _ASSERTIONS: dict[str, Callable[[str, Any], AssertionResult]] = {
     "not_empty": _not_empty,
     "one_of": _one_of,
     "is_json": _is_json,
+    "is_yaml": _is_yaml,
     "json_has": _json_has,
     "json_schema": _json_schema,
     "json_path": _json_path,

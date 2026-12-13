@@ -282,3 +282,18 @@ def test_max_line_length():
     _fail("max_line_length", "one", True, match="non-negative")
     _fail("max_line_length", "one", 1.5, match="non-negative")
     _fail("max_line_length", "one", "72", match="non-negative")
+
+
+def test_is_yaml_accepts_plain_and_fenced_yaml():
+    _ok("is_yaml", "name: build\nsteps:\n  - run\n", True)
+    _ok("is_yaml", "```yaml\nname: build\nsteps:\n  - run\n```\n", True)
+    _ok("is_yaml", "```yml\nname: build\n```\n", True)
+
+
+def test_is_yaml_rejects_broken_yaml():
+    _fail("is_yaml", "name: build\n  bad: [unclosed\n", True)
+
+
+def test_is_yaml_false_rejects_yaml_and_accepts_broken_yaml():
+    _fail("is_yaml", "name: build\n", False)
+    _ok("is_yaml", "name: [unclosed\n", False)
